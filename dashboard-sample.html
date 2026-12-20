@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard mẫu</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#f4f6f8; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --accent:#0d9488; --accent2:#2563eb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { background:var(--accent); color:#fff; padding:18px 28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  header h1 { margin:0; font-size:22px; }
+  header select { padding:6px 10px; border-radius:6px; border:none; font-size:14px; }
+  main { padding:24px 28px; max-width:1200px; margin:0 auto; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:20px; }
+  .kpi { background:var(--card); border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .kpi .label { color:var(--muted); font-size:13px; }
+  .kpi .value { font-size:26px; font-weight:700; margin-top:6px; }
+  .kpi .delta { font-size:13px; margin-top:4px; }
+  .up { color:#059669; } .down { color:#dc2626; }
+  .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:16px; margin-bottom:20px; }
+  .card { background:var(--card); border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { font-size:16px; margin:0 0 12px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid #e5e7eb; }
+  th { color:var(--muted); font-weight:600; font-size:13px; }
+  td.num, th.num { text-align:right; }
+  .footer { color:var(--muted); font-size:12px; text-align:center; padding:12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Dashboard mẫu – Doanh số theo tháng</h1>
+  <label>Khu vực:
+    <select id="region">
+      <option value="all">Tất cả</option>
+    </select>
+  </label>
+</header>
+
+<main>
+  <div class="kpis">
+    <div class="kpi"><div class="label">Tổng doanh thu</div><div class="value" id="kpiRevenue">–</div><div class="delta" id="kpiRevenueDelta"></div></div>
+    <div class="kpi"><div class="label">Số đơn hàng</div><div class="value" id="kpiOrders">–</div><div class="delta" id="kpiOrdersDelta"></div></div>
+    <div class="kpi"><div class="label">Giá trị đơn trung bình</div><div class="value" id="kpiAvg">–</div><div class="delta" id="kpiAvgDelta"></div></div>
+    <div class="kpi"><div class="label">Tỷ lệ hoàn thành</div><div class="value" id="kpiRate">–</div><div class="delta" id="kpiRateDelta"></div></div>
+  </div>
+
+  <div class="charts">
+    <div class="card"><h2>Doanh thu theo tháng (triệu đồng)</h2><canvas id="chartRevenue"></canvas></div>
+    <div class="card"><h2>Doanh thu theo khu vực</h2><canvas id="chartRegion"></canvas></div>
+  </div>
+
+  <div class="card">
+    <h2>Chi tiết theo tháng</h2>
+    <table>
+      <thead><tr><th>Tháng</th><th class="num">Doanh thu (tr)</th><th class="num">Đơn hàng</th><th class="num">Giá trị TB (tr)</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<div class="footer">Dữ liệu mẫu – thay phần DATA bên dưới bằng dữ liệu thật của bạn</div>
+
+<script>
+/* ===================== DỮ LIỆU MẪU =====================
+   Sửa ở đây để dùng dữ liệu của bạn.
+   Mỗi dòng: tháng, khu vực, doanh thu (triệu đồng), số đơn, tỷ lệ hoàn thành (%) */
+const DATA = [
+  { month: "2026-07", region: "Hà Nội",     revenue: 420, orders: 84,  done: 92 },
+  { month: "2026-07", region: "TP.HCM",     revenue: 610, orders: 120, done: 95 },
+  { month: "2026-07", region: "Đà Nẵng",    revenue: 180, orders: 37,  done: 89 },
+  { month: "2026-08", region: "Hà Nội",     revenue: 455, orders: 90,  done: 93 },
+  { month: "2026-08", region: "TP.HCM",     revenue: 590, orders: 115, done: 94 },
+  { month: "2026-08", region: "Đà Nẵng",    revenue: 205, orders: 41,  done: 90 },
+  { month: "2026-09", region: "Hà Nội",     revenue: 470, orders: 93,  done: 94 },
+  { month: "2026-09", region: "TP.HCM",     revenue: 650, orders: 131, done: 96 },
+  { month: "2026-09", region: "Đà Nẵng",    revenue: 230, orders: 46,  done: 91 },
+  { month: "2026-10", region: "Hà Nội",     revenue: 440, orders: 88,  done: 92 },
+  { month: "2026-10", region: "TP.HCM",     revenue: 700, orders: 139, done: 97 },
+  { month: "2026-10", region: "Đà Nẵng",    revenue: 250, orders: 50,  done: 93 },
+  { month: "2026-11", region: "Hà Nội",     revenue: 510, orders: 102, done: 95 },
+  { month: "2026-11", region: "TP.HCM",     revenue: 760, orders: 150, done: 96 },
+  { month: "2026-11", region: "Đà Nẵng",    revenue: 275, orders: 55,  done: 94 },
+  { month: "2026-12", region: "Hà Nội",     revenue: 540, orders: 108, done: 96 },
+  { month: "2026-12", region: "TP.HCM",     revenue: 810, orders: 162, done: 97 },
+  { month: "2026-12", region: "Đà Nẵng",    revenue: 290, orders: 58,  done: 95 }
+];
+// ========================================================
+
+const fmt = n => n.toLocaleString("vi-VN");
+const monthLabel = m => "T" + Number(m.slice(5, 7)) + "/" + m.slice(0, 4);
+
+// Điền danh sách khu vực vào dropdown
+const regions = [...new Set(DATA.map(d => d.region))];
+const sel = document.getElementById("region");
+regions.forEach(r => sel.insertAdjacentHTML("beforeend", `<option value="${r}">${r}</option>`));
+
+let chartRevenue, chartRegion;
+
+function render() {
+  const r = sel.value;
+  const rows = r === "all" ? DATA : DATA.filter(d => d.region === r);
+
+  // Gom theo tháng
+  const months = [...new Set(rows.map(d => d.month))].sort();
+  const byMonth = months.map(m => {
+    const items = rows.filter(d => d.month === m);
+    const revenue = items.reduce((s, d) => s + d.revenue, 0);
+    const orders = items.reduce((s, d) => s + d.orders, 0);
+    const done = items.reduce((s, d) => s + d.done * d.orders, 0) / orders;
+    return { month: m, revenue, orders, avg: revenue / orders, done };
+  });
+
+  // KPI: so sánh tháng cuối với tháng trước
+  const last = byMonth[byMonth.length - 1];
+  const prev = byMonth[byMonth.length - 2];
+  const total = rows.reduce((s, d) => s + d.revenue, 0);
+  const totalOrders = rows.reduce((s, d) => s + d.orders, 0);
+  const avgAll = total / totalOrders;
+  const doneAll = rows.reduce((s, d) => s + d.done * d.orders, 0) / totalOrders;
+
+  const delta = (a, b, unit = "%") => {
+    if (!b) return "";
+    const p = ((a - b) / b * 100).toFixed(1);
+    const cls = p >= 0 ? "up" : "down";
+    return `<span class="${cls}">${p >= 0 ? "▲" : "▼"} ${Math.abs(p)}${unit} so với tháng trước</span>`;
+  };
+
+  document.getElementById("kpiRevenue").textContent = fmt(total) + " tr";
+  document.getElementById("kpiOrders").textContent = fmt(totalOrders);
+  document.getElementById("kpiAvg").textContent = avgAll.toFixed(2) + " tr";
+  document.getElementById("kpiRate").textContent = doneAll.toFixed(1) + "%";
+  document.getElementById("kpiRevenueDelta").innerHTML = prev ? delta(last.revenue, prev.revenue) : "";
+  document.getElementById("kpiOrdersDelta").innerHTML = prev ? delta(last.orders, prev.orders) : "";
+  document.getElementById("kpiAvgDelta").innerHTML = prev ? delta(last.avg, prev.avg) : "";
+  document.getElementById("kpiRateDelta").innerHTML = prev ? delta(last.done - prev.done, 1, " điểm") : "";
+
+  // Biểu đồ doanh thu theo tháng
+  const revenueData = {
+    labels: byMonth.map(x => monthLabel(x.month)),
+    datasets: [{ label: "Doanh thu (triệu)", data: byMonth.map(x => x.revenue), backgroundColor: "#0d9488" }]
+  };
+  if (chartRevenue) { chartRevenue.data = revenueData; chartRevenue.update(); }
+  else chartRevenue = new Chart(document.getElementById("chartRevenue"), { type: "bar", data: revenueData, options: { plugins: { legend: { display: false } } } });
+
+  // Biểu đồ tròn theo khu vực (luôn hiện tất cả khu vực)
+  const regionTotals = regions.map(rg => DATA.filter(d => d.region === rg).reduce((s, d) => s + d.revenue, 0));
+  const regionData = {
+    labels: regions,
+    datasets: [{ data: regionTotals, backgroundColor: ["#0d9488", "#2563eb", "#f59e0b", "#ef4444"] }]
+  };
+  if (chartRegion) { chartRegion.data = regionData; chartRegion.update(); }
+  else chartRegion = new Chart(document.getElementById("chartRegion"), { type: "doughnut", data: regionData });
+
+  // Bảng chi tiết
+  document.getElementById("tbody").innerHTML = byMonth.map(x => `
+    <tr>
+      <td>${monthLabel(x.month)}</td>
+      <td class="num">${fmt(x.revenue)}</td>
+      <td class="num">${fmt(x.orders)}</td>
+      <td class="num">${x.avg.toFixed(2)}</td>
+    </tr>`).join("");
+}
+
+sel.addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
