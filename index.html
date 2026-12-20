@@ -6,12 +6,30 @@
 <title>Dashboard mẫu</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
-  :root { --bg:#f4f6f8; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --accent:#0d9488; --accent2:#2563eb; }
+  :root { --bg:#f4f6f8; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --accent:#0d9488; --accent2:#2563eb; --sidebar:#102a43; --sidebar-muted:#9fb3c8; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
-  header { background:var(--accent); color:#fff; padding:18px 28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  .sidebar { position:fixed; inset:0 auto 0 0; width:248px; background:var(--sidebar); color:#fff; padding:24px 16px 18px; display:flex; flex-direction:column; z-index:20; transition:transform .25s ease; }
+  .brand { display:flex; align-items:center; gap:10px; padding:0 8px 22px; border-bottom:1px solid rgba(255,255,255,.09); }
+  .brand-mark { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,#2dd4bf,#2563eb); display:grid; place-items:center; font-weight:800; }
+  .brand-name { font-size:15px; font-weight:700; }
+  .brand-subtitle { color:var(--sidebar-muted); font-size:11px; margin-top:2px; }
+  nav { display:flex; flex-direction:column; gap:5px; margin-top:18px; }
+  .nav-item { border:0; width:100%; height:44px; padding:0 12px; border-radius:8px; background:transparent; color:var(--sidebar-muted); display:flex; align-items:center; gap:11px; font:inherit; font-size:14px; text-align:left; cursor:pointer; transition:.15s ease; }
+  .nav-item svg { width:19px; height:19px; flex:none; }
+  .nav-item:hover { background:rgba(255,255,255,.06); color:#fff; }
+  .nav-item.active { background:var(--accent); color:#fff; box-shadow:0 6px 16px rgba(13,148,136,.22); }
+  .sidebar-footer { margin-top:auto; padding:14px 8px 0; border-top:1px solid rgba(255,255,255,.09); display:flex; align-items:center; gap:10px; }
+  .avatar { width:36px; height:36px; border-radius:50%; background:#e2e8f0; color:#334e68; display:grid; place-items:center; font-size:13px; font-weight:800; }
+  .profile-name { font-size:13px; font-weight:700; }
+  .profile-role { color:var(--sidebar-muted); font-size:11px; margin-top:2px; }
+  .app { margin-left:248px; min-height:100vh; }
+  header { background:var(--card); color:var(--text); padding:18px 28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-bottom:1px solid #e5e7eb; }
   header h1 { margin:0; font-size:22px; }
-  header select { padding:6px 10px; border-radius:6px; border:none; font-size:14px; }
+  .menu-button { display:none; width:40px; height:40px; border:1px solid #dfe7ef; border-radius:8px; background:#fff; color:var(--text); align-items:center; justify-content:center; cursor:pointer; }
+  .menu-button svg { width:21px; height:21px; }
+  .header-actions { display:flex; align-items:center; gap:12px; }
+  header select { padding:8px 10px; border-radius:6px; border:1px solid #dfe7ef; background:#fff; font-size:14px; color:var(--text); }
   main { padding:24px 28px; max-width:1200px; margin:0 auto; }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:20px; }
   .kpi { background:var(--card); border-radius:12px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
@@ -27,17 +45,79 @@
   th { color:var(--muted); font-weight:600; font-size:13px; }
   td.num, th.num { text-align:right; }
   .footer { color:var(--muted); font-size:12px; text-align:center; padding:12px; }
+  .overlay { display:none; position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:15; }
+  @media (max-width: 900px) {
+    .sidebar { transform:translateX(-100%); }
+    .sidebar.open { transform:translateX(0); }
+    .overlay.open { display:block; }
+    .app { margin-left:0; }
+    .menu-button { display:flex; }
+    header { padding:14px 18px; }
+    header h1 { font-size:18px; }
+    main { padding:20px 18px; }
+  }
+  @media (max-width: 520px) {
+    .header-actions { width:100%; justify-content:flex-end; }
+  }
 </style>
 </head>
 <body>
 
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">D</div>
+    <div>
+      <div class="brand-name">Dashboard</div>
+      <div class="brand-subtitle">Kinh doanh</div>
+    </div>
+  </div>
+  <nav aria-label="Điều hướng chính">
+    <button class="nav-item active" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Tổng quan
+    </button>
+    <button class="nav-item" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 16 4-5 3 3 5-7"/></svg>
+      Phân tích
+    </button>
+    <button class="nav-item" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a6 6 0 0 1 12 0v2"/><circle cx="18" cy="9" r="3"/><path d="M16 15a5 5 0 0 1 5 5"/></svg>
+      Khách hàng
+    </button>
+    <button class="nav-item" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2v20M18 2v20M3 7h18M3 17h18"/></svg>
+      Đơn hàng
+    </button>
+    <button class="nav-item" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.56V20h-2v-.48A1.7 1.7 0 0 0 12.38 18a1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9.42 15a1.7 1.7 0 0 0-1.56-1H7.4v-2h.46A1.7 1.7 0 0 0 9.42 11a1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.42-1.42.06.06A1.7 1.7 0 0 0 12.38 8a1.7 1.7 0 0 0 1-1.56V6h2v.44A1.7 1.7 0 0 0 16.44 8a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.42 1.42-.06.06A1.7 1.7 0 0 0 19.4 11a1.7 1.7 0 0 0 1.56 1h.44v2h-.44A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+      Cài đặt
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="avatar">AN</div>
+    <div>
+      <div class="profile-name">Anh Nguyen</div>
+      <div class="profile-role">Quản trị viên</div>
+    </div>
+  </div>
+</aside>
+<div class="overlay" id="overlay"></div>
+
+<div class="app">
 <header>
-  <h1>Dashboard mẫu – Doanh số theo tháng</h1>
-  <label>Khu vực:
-    <select id="region">
-      <option value="all">Tất cả</option>
-    </select>
-  </label>
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="menu-button" id="menuButton" type="button" aria-label="Mở menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <h1>Doanh số theo tháng</h1>
+  </div>
+  <div class="header-actions">
+    <label>Khu vực:
+      <select id="region">
+        <option value="all">Tất cả</option>
+      </select>
+    </label>
+  </div>
 </header>
 
 <main>
@@ -63,6 +143,7 @@
 </main>
 
 <div class="footer">Dữ liệu mẫu – thay phần DATA bên dưới bằng dữ liệu thật của bạn</div>
+</div>
 
 <script>
 /* ===================== DỮ LIỆU MẪU =====================
@@ -143,8 +224,10 @@ function render() {
     labels: byMonth.map(x => monthLabel(x.month)),
     datasets: [{ label: "Doanh thu (triệu)", data: byMonth.map(x => x.revenue), backgroundColor: "#0d9488" }]
   };
-  if (chartRevenue) { chartRevenue.data = revenueData; chartRevenue.update(); }
-  else chartRevenue = new Chart(document.getElementById("chartRevenue"), { type: "bar", data: revenueData, options: { plugins: { legend: { display: false } } } });
+  if (typeof Chart !== "undefined") {
+    if (chartRevenue) { chartRevenue.data = revenueData; chartRevenue.update(); }
+    else chartRevenue = new Chart(document.getElementById("chartRevenue"), { type: "bar", data: revenueData, options: { plugins: { legend: { display: false } } } });
+  }
 
   // Biểu đồ tròn theo khu vực (luôn hiện tất cả khu vực)
   const regionTotals = regions.map(rg => DATA.filter(d => d.region === rg).reduce((s, d) => s + d.revenue, 0));
@@ -152,8 +235,10 @@ function render() {
     labels: regions,
     datasets: [{ data: regionTotals, backgroundColor: ["#0d9488", "#2563eb", "#f59e0b", "#ef4444"] }]
   };
-  if (chartRegion) { chartRegion.data = regionData; chartRegion.update(); }
-  else chartRegion = new Chart(document.getElementById("chartRegion"), { type: "doughnut", data: regionData });
+  if (typeof Chart !== "undefined") {
+    if (chartRegion) { chartRegion.data = regionData; chartRegion.update(); }
+    else chartRegion = new Chart(document.getElementById("chartRegion"), { type: "doughnut", data: regionData });
+  }
 
   // Bảng chi tiết
   document.getElementById("tbody").innerHTML = byMonth.map(x => `
@@ -166,6 +251,27 @@ function render() {
 }
 
 sel.addEventListener("change", render);
+
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+const menuButton = document.getElementById("menuButton");
+
+function setSidebar(open) {
+  sidebar.classList.toggle("open", open);
+  overlay.classList.toggle("open", open);
+  menuButton.setAttribute("aria-expanded", String(open));
+}
+
+menuButton.addEventListener("click", () => setSidebar(!sidebar.classList.contains("open")));
+overlay.addEventListener("click", () => setSidebar(false));
+document.querySelectorAll(".nav-item").forEach(item => {
+  item.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach(nav => nav.classList.remove("active"));
+    item.classList.add("active");
+    setSidebar(false);
+  });
+});
+
 render();
 </script>
 </body>
